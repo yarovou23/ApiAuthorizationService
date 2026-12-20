@@ -12,9 +12,9 @@ typedef struct
 int main()
 {
     Event events[50] = {
-    { 14, 35, 101, 250, 12 },
-    { 9, 20, 102, 180, 5 },
-    { 16, 45, 103, 300, 18 }
+        { 14, 35, 101, 250, 12 },
+        { 9, 20, 102, 180, 5 },
+        { 16, 45, 103, 300, 18 }
     };
 
     int eventCount = 3;
@@ -33,6 +33,8 @@ int main()
         printf("Invalid number of events!\n");
         return 1;
     }
+
+    // INPUT NEW EVENTS
 
     for (int i = 0; i < additionalCount; i++)
     {
@@ -60,6 +62,8 @@ int main()
         if (scanf_s("%d", &newEvent.failures) != 1)
             return 1;
 
+        // VALIDATE EVENT
+
         if (newEvent.h < 0 || newEvent.h > 23 ||
             newEvent.m < 0 || newEvent.m > 59 ||
             newEvent.node <= 0 ||
@@ -78,8 +82,10 @@ int main()
         printf("\nEvent successfully added!\n");
     }
 
+    // DISPLAY ALL EVENTS
+
     printf("\n====================================\n");
-    printf("          ALL EVENTS\n");
+    printf("             ALL EVENTS\n");
     printf("====================================\n");
 
     for (int i = 0; i < eventCount; i++)
@@ -90,13 +96,99 @@ int main()
             events[i].h, events[i].m);
 
         printf("Node: %d\n", events[i].node);
-
         printf("Requests: %d\n", events[i].requests);
-
         printf("Failures: %d\n", events[i].failures);
     }
 
-    printf("\nPress Enter to exit...");
+    // TOTAL STATISTICS
+
+    int totalRequests = 0;
+    int totalFailures = 0;
+
+    for (int i = 0; i < eventCount; i++)
+    {
+        totalRequests += events[i].requests;
+        totalFailures += events[i].failures;
+    }
+
+    int totalSuccessful = totalRequests - totalFailures;
+
+    double successRate = 0.0;
+
+    if (totalRequests > 0)
+    {
+        successRate = (double)totalSuccessful
+            / totalRequests * 100.0;
+    }
+
+    printf("\n====================================\n");
+    printf("          SERVICE STATISTICS\n");
+    printf("====================================\n");
+
+    printf("Total Requests: %d\n", totalRequests);
+    printf("Total Failures: %d\n", totalFailures);
+    printf("Successful Requests: %d\n", totalSuccessful);
+    printf("Success Rate: %.2f%%\n", successRate);
+
+    // NODE STATISTICS
+
+    printf("\n====================================\n");
+    printf("           NODE STATISTICS\n");
+    printf("====================================\n");
+
+    for (int i = 0; i < eventCount; i++)
+    {
+        int alreadyProcessed = 0;
+
+        for (int j = 0; j < i; j++)
+        {
+            if (events[i].node == events[j].node)
+            {
+                alreadyProcessed = 1;
+                break;
+            }
+        }
+
+        if (alreadyProcessed)
+            continue;
+
+        int nodeRequests = 0;
+        int nodeFailures = 0;
+
+        for (int j = 0; j < eventCount; j++)
+        {
+            if (events[j].node == events[i].node)
+            {
+                nodeRequests += events[j].requests;
+                nodeFailures += events[j].failures;
+            }
+        }
+
+        int nodeSuccessful =
+
+
+            nodeRequests - nodeFailures;
+
+        double nodeSuccessRate = 0.0;
+
+        if (nodeRequests > 0)
+        {
+            nodeSuccessRate = (double)nodeSuccessful
+                / nodeRequests * 100.0;
+        }
+
+        printf("\nNode: %d\n", events[i].node);
+        printf("Requests: %d\n", nodeRequests);
+        printf("Failures: %d\n", nodeFailures);
+        printf("Successful: %d\n", nodeSuccessful);
+        printf("Success Rate: %.2f%%\n", nodeSuccessRate);
+    }
+
+    // END OF REPORT
+
+    printf("\n====================================\n");
+    printf("          END OF REPORT\n");
+    printf("====================================\n");
 
     return 0;
-}
+} 
