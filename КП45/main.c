@@ -1,7 +1,7 @@
-
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
+#include <locale.h>
 
 #define BUFFER_SIZE 50
 #define MAX_MESSAGES 10000
@@ -16,7 +16,6 @@ typedef struct
     int failures;
 } Event;
 
-// Check whether an event is a duplicate
 int isDuplicate(Event event,
     Event archive[],
     int archiveCount,
@@ -46,7 +45,6 @@ int isDuplicate(Event event,
     return 0;
 }
 
-// Sort events by failures in descending order
 void sortEvents(Event events[], int count)
 {
     int i, j;
@@ -65,7 +63,6 @@ void sortEvents(Event events[], int count)
     }
 }
 
-// Process and archive one buffer
 int processBuffer(
     Event buffer[],
     int* bufferCount,
@@ -82,7 +79,7 @@ int processBuffer(
     {
         if (*archiveCount >= MAX_ARCHIVE)
         {
-            printf("Archive capacity exceeded!\n");
+            printf("Превышена вместимость архива!\n");
             return 0;
         }
 
@@ -93,7 +90,7 @@ int processBuffer(
             buffer[i].requests,
             buffer[i].failures) < 0)
         {
-            printf("Error writing archive!\n");
+            printf("Ошибка записи в архив!\n");
             return 0;
         }
 
@@ -104,7 +101,7 @@ int processBuffer(
 
     if (fflush(file) != 0)
     {
-        printf("Error flushing archive!\n");
+        printf("Ошибка сохранения архива!\n");
         return 0;
     }
 
@@ -115,6 +112,8 @@ int processBuffer(
 
 int main()
 {
+    setlocale(LC_ALL, "Russian");
+    
     Event buffer[BUFFER_SIZE];
 
     static Event archive[MAX_ARCHIVE];
@@ -135,10 +134,9 @@ int main()
     FILE* file = NULL;
 
     printf("====================================\n");
-    printf("      API AUTHORIZATION SERVICE\n");
+    printf("       СЛУЖБА АВТОРИЗАЦИИ API\n");
     printf("====================================\n");
 
-    // Load previously archived events
 
     FILE* oldFile = NULL;
 
@@ -159,7 +157,7 @@ int main()
                 if (archiveCount >= MAX_ARCHIVE)
                 {
                     fclose(oldFile);
-                    printf("Archive is too large!\n");
+                    printf("Размер архива превышен!\n");
                     return 1;
                 }
 
@@ -171,33 +169,30 @@ int main()
         fclose(oldFile);
     }
 
-    printf("\nPreviously archived events: %d\n",
+    printf("\nРанее сохранено событий: %d\n",
         archiveCount);
 
-    // Input message count
 
-    printf("\nHow many messages do you want to receive? ");
+    printf("\nСколько сообщений необходимо получить? ");
 
     if (scanf_s("%d", &messageCount) != 1 ||
         messageCount < 0 ||
         messageCount > MAX_MESSAGES)
     {
-        printf("Invalid message count!\n");
+        printf("Неверное количество сообщений!\n");
         return 1;
     }
 
-    // Input search threshold
 
-    printf("\nEnter requests search threshold: ");
+    printf("\nВведите порог количества запросов для поиска: ");
 
     if (scanf_s("%d", &searchThreshold) != 1 ||
         searchThreshold < 0)
     {
-        printf("Invalid threshold!\n");
+        printf("Неверное значение порога!\n");
         return 1;
     }
 
-    // Clear input buffer
 
     int ch;
 
@@ -205,36 +200,33 @@ int main()
     {
     }
 
-    // Open archive for appending
 
     if (fopen_s(&file, "events_archive.txt", "a") != 0
         || file == NULL)
     {
-        printf("Cannot open archive file!\n");
+        printf("Не удалось открыть файл архива!\n");
         return 1;
     }
 
-    // Receive and process messages
 
     for (int i = 0; i < messageCount; i++)
     {
         Event event;
         char extra;
 
-        printf("\nMessage %d\n", i + 1);
+        printf("\nСообщение №%d\n", i + 1);
 
-        printf("Enter message (HH:MM node requests failures):\n");
+        printf("Введите сообщение (ЧЧ:ММ узел запросы ошибки):\n");
 
         if (fgets(line, sizeof(line), stdin) == NULL)
         {
-            printf("Input error!\n");
+            printf("Ошибка ввода данных!\n");
             fclose(file);
             return 1;
         }
 
         receivedCount++;
 
-        // Parse message
 
         if (sscanf_s(line, "%d:%d %d %d %d %c",
             &event.h,
@@ -242,9 +234,9 @@ int main()
             &event.node,
             &event.requests,
             &event.failures,
-            &extra) != 5)
+            &extra, 1) != 5)
         {
-            printf("Invalid message format!\n");
+            printf("Неверный формат сообщения!\n");
             invalidCount++;
         }
         else if (
@@ -255,7 +247,7 @@ int main()
             event.failures < 0 ||
             event.failures > event.requests)
         {
-            printf("Invalid event data!\n");
+            printf("Недопустимые значения события!\n");
             invalidCount++;
         }
         else if (isDuplicate(
@@ -265,7 +257,7 @@ int main()
             buffer,
             bufferCount))
         {
-            printf("Duplicate event rejected!\n");
+            printf("Дубликат события отклонён!\n");
             duplicateCount++;
         }
         else
@@ -273,14 +265,13 @@ int main()
             buffer[bufferCount] = event;
             bufferCount++;
 
-            printf("Event accepted!\n");
+            printf("Событие принято!\n");
         }
 
-        // Archive every 50 received messages
 
         if ((i + 1) % BUFFER_SIZE == 0)
         {
-            printf("\n--- ARCHIVING BUFFER ---\n");
+            printf("\n--- СОХРАНЕНИЕ БУФЕРА ---\n");
 
             if (!processBuffer(
                 buffer,
@@ -294,15 +285,14 @@ int main()
                 return 1;
             }
 
-            printf("Buffer archived successfully!\n");
+            printf("Буфер успешно сохранён!\n");
         }
     }
 
-    // Archive remaining messages
 
     if (bufferCount > 0)
     {
-        printf("\n--- FINAL BUFFER ARCHIVING ---\n");
+        printf("\n--- СОХРАНЕНИЕ ОСТАВШИХСЯ СОБЫТИЙ ---\n");
 
         if (!processBuffer(
             buffer,
@@ -319,16 +309,14 @@ int main()
 
     fclose(file);
 
-    // Sort complete archive
 
     sortEvents(archive, archiveCount);
 
-    // Rewrite archive in sorted order
 
     if (fopen_s(&file, "events_archive.txt", "w") != 0
         || file == NULL)
     {
-        printf("Cannot update archive file!\n");
+        printf("Не удалось обновить файл архива!\n");
         return 1;
     }
 
@@ -344,10 +332,9 @@ int main()
 
     fclose(file);
 
-    // Search events by requests threshold
 
     printf("\n====================================\n");
-    printf("           SEARCH RESULTS\n");
+    printf("           РЕЗУЛЬТАТЫ ПОИСКА\n");
     printf("====================================\n");
 
     int foundCount = 0;
@@ -356,13 +343,13 @@ int main()
     {
         if (archive[i].requests > searchThreshold)
         {
-            printf("\nTime: %02d:%02d\n",
+            printf("\nВремя: %02d:%02d\n",
                 archive[i].h,
                 archive[i].m);
 
-            printf("Node: %d\n", archive[i].node);
-            printf("Requests: %d\n", archive[i].requests);
-            printf("Failures: %d\n", archive[i].failures);
+            printf("Узел: %d\n", archive[i].node);
+            printf("Количество запросов: %d\n", archive[i].requests);
+            printf("Количество ошибок: %d\n", archive[i].failures);
 
             foundCount++;
         }
@@ -370,27 +357,26 @@ int main()
 
     if (foundCount == 0)
     {
-        printf("No matching events found.\n");
+        printf("Подходящие события не найдены.\n");
     }
 
-    // Final statistics
 
     printf("\n====================================\n");
-    printf("          FINAL STATISTICS\n");
+    printf("          ИТОГОВАЯ СТАТИСТИКА\n");
     printf("====================================\n");
 
-    printf("Received messages: %d\n", receivedCount);
-    printf("Invalid messages: %d\n", invalidCount);
-    printf("Duplicate messages: %d\n", duplicateCount);
-    printf("Written to archive: %d\n", writtenCount);
-    printf("Total archive records: %d\n", archiveCount);
-    printf("Found by search: %d\n", foundCount);
+    printf("Получено сообщений: %d\n", receivedCount);
+    printf("Некорректных сообщений: %d\n", invalidCount);
+    printf("Количество дубликатов: %d\n", duplicateCount);
+    printf("Записано в архив: %d\n", writtenCount);
+    printf("Всего записей в архиве: %d\n", archiveCount);
+    printf("Найдено по условию поиска: %d\n", foundCount);
 
     printf("\n====================================\n");
-    printf("          END OF REPORT\n");
+    printf("          КОНЕЦ ОТЧЁТА\n");
     printf("====================================\n");
 
-    printf("\nArchive saved to events_archive.txt\n");
+    printf("\nАрхив сохранён в файле events_archive.txt\n");
 
     return 0;
 }
