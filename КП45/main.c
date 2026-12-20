@@ -36,29 +36,46 @@ int main()
 
     for (int i = 0; i < additionalCount; i++)
     {
+        Event newEvent;
+
         printf("\nEnter data for Event %d:\n", eventCount + 1);
 
         printf("Hours: ");
-        if (scanf_s("%d", &events[eventCount].h) != 1)
+        if (scanf_s("%d", &newEvent.h) != 1)
             return 1;
 
         printf("Minutes: ");
-        if (scanf_s("%d", &events[eventCount].m) != 1)
+        if (scanf_s("%d", &newEvent.m) != 1)
             return 1;
 
         printf("Node: ");
-        if (scanf_s("%d", &events[eventCount].node) != 1)
+        if (scanf_s("%d", &newEvent.node) != 1)
             return 1;
 
         printf("Requests: ");
-        if (scanf_s("%d", &events[eventCount].requests) != 1)
+        if (scanf_s("%d", &newEvent.requests) != 1)
             return 1;
 
         printf("Failures: ");
-        if (scanf_s("%d", &events[eventCount].failures) != 1)
+        if (scanf_s("%d", &newEvent.failures) != 1)
             return 1;
 
+        if (newEvent.h < 0 || newEvent.h > 23 ||
+            newEvent.m < 0 || newEvent.m > 59 ||
+            newEvent.node <= 0 ||
+            newEvent.requests < 0 ||
+            newEvent.failures < 0 ||
+            newEvent.failures > newEvent.requests)
+        {
+            printf("\nInvalid event data!\n");
+            printf("Event was not added.\n");
+            return 1;
+        }
+
+        events[eventCount] = newEvent;
         eventCount++;
+
+        printf("\nEvent successfully added!\n");
     }
 
     printf("\n====================================\n");
@@ -78,8 +95,6 @@ int main()
 
         printf("Failures: %d\n", events[i].failures);
     }
-
-    printf("\nPress Enter to exit...");
 
     printf("\nPress Enter to exit...");
 
